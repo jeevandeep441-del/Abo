@@ -211,36 +211,7 @@
   </div>
 
   <script>
-    const heroDatabase = {
-      "Tigreal": { role: "Tank", img: "img/tigreal.jpg", counters: ["Diggie", "Karrie", "Valir"] },
-      "Khufra": { role: "Tank", img: "img/khufra.jpg", counters: ["Franco", "Akai", "Valir"] },
-      "Atlas": { role: "Tank", img: "img/atlas.jpg", counters: ["Diggie", "Faramis", "Grock"] },
-      "Grock": { role: "Tank", img: "img/grock.jpg", counters: ["Diggie", "Karrie", "Karina"] },
-      "Johnson": { role: "Tank", img: "img/johnson.jpg", counters: ["Diggie", "Karrie", "Esmeralda"] },
-      "Lolita": { role: "Tank", img: "img/lolita.jpg", counters: ["Diggie", "Lunox", "Karrie"] },
-      "Akai": { role: "Tank", img: "img/akai.jpg", counters: ["Diggie", "Valir", "Franco"] },
-      "Hylos": { role: "Tank", img: "img/hylos.jpg", counters: ["Karrie", "Dyrroth", "Lunox"] },
-      "Baxia": { role: "Tank", img: "img/baxia.jpg", counters: ["Karrie", "Lunox", "Valir"] },
-      "Minotaur": { role: "Tank", img: "img/minotaur.jpg", counters: ["Diggie", "Karrie", "Baxia"] },
-      "Franco": { role: "Tank", img: "img/franco.jpg", counters: ["Diggie", "Wanwan", "Lancelot"] },
-      "Belerick": { role: "Tank", img: "img/belerick.jpg", counters: ["Karrie", "Lunox", "Valir"] },
-      "Uranus": { role: "Tank", img: "img/uranus.jpg", counters: ["Baxia", "Karrie", "Esmeralda"] },
-      "Gatotkaca": { role: "Tank", img: "img/gatotkaca.jpg", counters: ["Diggie", "Karrie", "Wanwan"] },
-      "Edith": { role: "Tank", img: "img/edith.jpg", counters: ["Karrie", "Diggie", "Lunox"] },
-      
-      "Angela": { role: "Tank", img: "img/angela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
-      "Estes": { role: "Tank", img: "img/estes.jpg", counters: ["Baxia", "Kaja", "Franco"] },
-      "Rafaela": { role: "Tank", img: "img/rafaela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
-      "Diggie": { role: "Tank", img: "img/diggie.jpg", counters: ["Kaja", "Franco", "Khufra"] },
-      "Chip": { role: "Tank", img: "img/chip.jpg", counters: ["Khufra", "Franco", "Kaja"] },
-
-      "Gusion": { role: "Assassin", img: "img/gusion.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
-      "Fanny": { role: "Assassin", img: "img/fanny.jpg", counters: ["Kaja", "Chou", "Khufra"] },
-      "Lancelot": { role: "Assassin", img: "img
-const heroDatabase = {
-  // ==========================================
-  // TANKS (Roam)
-  // ==========================================
+      const heroDatabase = {
   "Tigreal": { role: "Tank", img: "img/tigreal.jpg", counters: ["Diggie", "Karrie", "Valir"] },
   "Khufra": { role: "Tank", img: "img/khufra.jpg", counters: ["Franco", "Akai", "Valir"] },
   "Atlas": { role: "Tank", img: "img/atlas.jpg", counters: ["Diggie", "Faramis", "Grock"] },
@@ -256,101 +227,16 @@ const heroDatabase = {
   "Uranus": { role: "Tank", img: "img/uranus.jpg", counters: ["Baxia", "Karrie", "Esmeralda"] },
   "Gatotkaca": { role: "Tank", img: "img/gatotkaca.jpg", counters: ["Diggie", "Karrie", "Wanwan"] },
   "Edith": { role: "Tank", img: "img/edith.jpg", counters: ["Karrie", "Diggie", "Lunox"] },
-  
-  // ==========================================
-  // SUPPORTS (Roam)
-  // ==========================================
+
   "Angela": { role: "Tank", img: "img/angela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
   "Estes": { role: "Tank", img: "img/estes.jpg", counters: ["Baxia", "Kaja", "Franco"] },
   "Rafaela": { role: "Tank", img: "img/rafaela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
   "Diggie": { role: "Tank", img: "img/diggie.jpg", counters: ["Kaja", "Franco", "Khufra"] },
   "Chip": { role: "Tank", img: "img/chip.jpg", counters: ["Khufra", "Franco", "Kaja"] },
-  "Faramis": { role: "Tank", img: "img/faramis.jpg", counters: ["Baxia", "Kaja", "Franco"] },
-  "Floryn": { role: "Tank", img: "img/floryn.jpg", counters: ["Kaja", "Franco", "Khufra"] },
-  "Mathilda": { role: "Tank", img: "img/mathilda.jpg", counters: ["Kaja", "Franco", "Khufra"] },
-
-  // ==========================================
-  // ASSASSINS (Jungle)
-  // ==========================================
+  
   "Gusion": { role: "Assassin", img: "img/gusion.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
   "Fanny": { role: "Assassin", img: "img/fanny.jpg", counters: ["Kaja", "Chou", "Khufra"] },
-  "Lancelot": { role: "Assassin", img: "img/lancelot.jpg", counters: ["Khufra", "Ruby", "Chou"] },
-  "Hayabusa": { role: "Assassin", img: "img/hayabusa.jpg", counters: ["Kaja", "Khufra", "Nana"] },
-  "Saber": { role: "Assassin", img: "img/saber.jpg", counters: ["Akai", "Diggie", "Zilong"] },
-  "Helcurt": { role: "Assassin", img: "img/helcurt.jpg", counters: ["Nana", "Kaja", "Khufra"] },
-  "Benedetta": { role: "Assassin", img: "img/benedetta.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
-  "Natalia": { role: "Assassin", img: "img/natalia.jpg", counters: ["Rafaela", "Aldous", "Popol"] },
-  "Ling": { role: "Assassin", img: "img/ling.jpg", counters: ["Khufra", "Minsitthar", "Ruby"] },
-  "Joy": { role: "Assassin", img: "img/joy.jpg", counters: ["Minsitthar", "Khufra", "Phoveus"] },
-  "Aamon": { role: "Assassin", img: "img/aamon.jpg", counters: ["Eudora", "Khufra", "Nana"] },
-  "Harley": { role: "Assassin", img: "img/harley.jpg", counters: ["Lolita", "Khufra", "Nana"] },
-  "Karina": { role: "Assassin", img: "img/karina.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Selena": { role: "Assassin", img: "img/selena.jpg", counters: ["Khufra", "Minsitthar", "Lolita"] },
-  "Hanzo": { role: "Assassin", img: "img/hanzo.jpg", counters: ["Khufra", "Minsitthar", "Nana"] },
-  "Julian": { role: "Assassin", img: "img/julian.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Suyou": { role: "Assassin", img: "img/suyou.jpg", counters: ["Khufra", "Minsitthar", "Ruby"] },
-  "Nolan": { role: "Assassin", img: "img/nolan.jpg", counters: ["Minsitthar", "Khufra", "Ruby"] },
+  "Lancelot": { role: "Assassin", img: "img }
+      
+      
 
-  // ==========================================
-  // MARKSMEN (Gold)
-  // ==========================================
-  "Moskov": { role: "Marksman", img: "img/moskov.jpg", counters: ["Claude", "Jawhead", "Natalia"] },
-  "Claude": { role: "Marksman", img: "img/claude.jpg", counters: ["Khufra", "Minsitthar", "Popol"] },
-  "Karrie": { role: "Marksman", img: "img/karrie.jpg", counters: ["Claude", "Bruno", "Wanwan"] },
-  "Granger": { role: "Marksman", img: "img/granger.jpg", counters: ["Natalia", "Helcurt", "Claude"] },
-  "Wanwan": { role: "Marksman", img: "img/wanwan.jpg", counters: ["Khufra", "Phoveus", "Franco"] },
-  "Brody": { role: "Marksman", img: "img/brody.jpg", counters: ["Claude", "Natalia", "Helcurt"] },
-  "Beatrix": { role: "Marksman", img: "img/beatrix.jpg", counters: ["Natalia", "Helcurt", "Claude"] },
-  "Melissa": { role: "Marksman", img: "img/melissa.jpg", counters: ["Claude", "Natalia", "Franco"] },
-  "Lesley": { role: "Marksman", img: "img/lesley.jpg", counters: ["Natalia", "Helcurt", "Ling"] },
-  "Miya": { role: "Marksman", img: "img/miya.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
-  "Layla": { role: "Marksman", img: "img/layla.jpg", counters: ["Natalia", "Helcurt", "Gusion"] },
-  "Clint": { role: "Marksman", img: "img/clint.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
-  "Ixia": { role: "Marksman", img: "img/ixia.jpg", counters: ["Natalia", "Lancelot", "Ling"] },
-  "Irithel": { role: "Marksman", img: "img/irithel.jpg", counters: ["Claude", "Jawhead", "Natalia"] },
-  "Hanabi": { role: "Marksman", img: "img/hanabi.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
-  "Bruno": { role: "Marksman", img: "img/bruno.jpg", counters: ["Claude", "Natalia", "Wanwan"] },
-
-  // ==========================================
-  // MAGES (Mid)
-  // ==========================================
-  "Vexana": { role: "Mage", img: "img/vexana.jpg", counters: ["Fanny", "Lancelot", "Natalia"] },
-  "Lunox": { role: "Mage", img: "img/lunox.jpg", counters: ["Natalia", "Kaja", "Chou"] },
-  "Pharsa": { role: "Mage", img: "img/pharsa.jpg", counters: ["Natalia", "Helcurt", "Kaja"] },
-  "Kadita": { role: "Mage", img: "img/kadita.jpg", counters: ["Kaja", "Franco", "Chou"] },
-  "Kagura": { role: "Mage", img: "img/kagura.jpg", counters: ["Natalia", "Kaja", "Lancelot"] },
-  "Cecilion": { role: "Mage", img: "img/cecilion.jpg", counters: ["Natalia", "Helcurt", "Fanny"] },
-  "Xavier": { role: "Mage", img: "img/xavier.jpg", counters: ["Fanny", "Ling", "Lancelot"] },
-  "Valentina": { role: "Mage", img: "img/valentina.jpg", counters: ["Kaja", "Franco", "Chou"] },
-  "Eudora": { role: "Mage", img: "img/eudora.jpg", counters: ["Kaja", "Chou", "Natalia"] },
-  "Nana": { role: "Mage", img: "img/nana.jpg", counters: ["Lancelot", "Fanny", "Natalia"] },
-  "Vale": { role: "Mage", img: "img/vale.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
-  "Valir": { role: "Mage", img: "img/valir.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
-  "Harith": { role: "Mage", img: "img/harith.jpg", counters: ["Khufra", "Minsitthar", "Kaja"] },
-  "Zhuxin": { role: "Mage", img: "img/zhuxin.jpg", counters: ["Lancelot", "Fanny", "Ling"] },
-  "Zetian": { role: "Mage", img: "img/zetian.jpg", counters: ["Lancelot", "Fanny", "Ling"] },
-  "Yve": { role: "Mage", img: "img/yve.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
-
-  // ==========================================
-  // FIGHTERS (EXP)
-  // ==========================================
-  "Sun": { role: "Fighter", img: "img/sun.jpg", counters: ["Thamuz", "Yu Zhong", "Argus"] },
-  "Thamuz": { role: "Fighter", img: "img/thamuz.jpg", counters: ["Dyrroth", "Baxia", "Lunox"] },
-  "Yu Zhong": { role: "Fighter", img: "img/yu_zhong.jpg", counters: ["Baxia", "Dyrroth", "Argus"] },
-  "Paquito": { role: "Fighter", img: "img/paquito.jpg", counters: ["Khufra", "Chou", "Ruby"] },
-  "Chou": { role: "Fighter", img: "img/chou.jpg", counters: ["Khufra", "Minsitthar", "Diggie"] },
-  "Dyrroth": { role: "Fighter", img: "img/dyrroth.jpg", counters: ["Thamuz", "Martis", "Jawhead"] },
-  "Guinevere": { role: "Fighter", img: "img/guinevere.jpg", counters: ["Lylia", "Diggie", "Kaja"] },
-  "Terizla": { role: "Fighter", img: "img/terizla.jpg", counters: ["Lunox", "Karrie", "Dyrroth"] },
-  "Aldous": { role: "Fighter", img: "img/aldous.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Esmeralda": { role: "Fighter", img: "img/esmeralda.jpg", counters: ["Baxia", "Karrie", "Lunox"] },
-  "Jawhead": { role: "Fighter", img: "img/jawhead.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Kaja": { role: "Fighter", img: "img/kaja.jpg", counters: ["Diggie", "Khufra", "Franco"] },
-  "Martis": { role: "Fighter", img: "img/martis.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Minsitthar": { role: "Fighter", img: "img/minsitthar.jpg", counters: ["Lunox", "Valir", "Karrie"] },
-  "Ruby": { role: "Fighter", img: "img/ruby.jpg", counters: ["Baxia", "Karrie", "Lunox"] },
-  "Silvanna": { role: "Fighter", img: "img/silvanna.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "X.Borg": { role: "Fighter", img: "img/xborg.jpg", counters: ["Karrie", "Baxia", "Lunox"] },
-  "Yin": { role: "Fighter", img: "img/yin.jpg", counters: ["Khufra", "Kaja", "Chou"] },
-  "Zilong": { role: "Fighter", img: "img/zilong.jpg", counters: ["Khufra", "Kaja", "Chou"] }
-};
