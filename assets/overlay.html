@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLBB Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { background: transparent; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .overlay-window { width: 100%; max-width: 380px; background: rgba(18, 27, 31, 0.95); backdrop-filter: blur(12px); border: 1px solid #1C2729; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    
+    .top-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .nav-btn { background: #12171A; border: 1px solid #1E2A2D; color: #9FB3B0; border-radius: 8px; padding: 6px 2px; font-size: 8.5px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: 0.2s;}
+    .nav-btn:hover, .nav-btn.active { border-color: #6CE5C6; color: #6CE5C6; background: #132225; }
+    .nav-btn.list-btn { border-color: #f0c05a; color: #f0c05a; }
+    .nav-btn.hide-accent { border-color: #E57373; color: #E57373; }
+    .nav-btn.voice-btn.active { border-color: #8a5cf6; color: #8a5cf6; background: rgba(138, 92, 246, 0.1); }
+
+    .status-bar-container { background: #111619; border: 1px solid #1E2A2D; border-radius: 10px; padding: 8px 12px; display: block; cursor: pointer;}
+    .status-header { display: flex; justify-content: space-between; font-size: 10.5px; color: #9FB3B0; margin-bottom: 6px; }
+    .live-dot { display: inline-block; width: 6px; height: 6px; background: #6CE5C6; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 6px #6CE5C6; }
+    .meter-track { width: 100%; height: 5px; background: #1B2428; border-radius: 10px; overflow: hidden; }
+    .meter-fill { width: 64%; height: 100%; background: linear-gradient(90deg, #57C7D4, #6CE5C6); border-radius: 10px; }
+
+    .main-box { background: #111619; border: 1px solid #1E2A2D; border-radius: 14px; padding: 12px; cursor: pointer; transition: 0.2s; }
+    .main-box:hover { border-color: #6CE5C6; }
+    .hero-title { font-size: 14px; font-weight: 700; color: #F2FAF8; border-bottom: 1px solid #1E2A2D; padding-bottom: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .hero-role { font-size: 10px; background: #1C2729; padding: 2px 8px; border-radius: 4px; color: #57C7D4; }
+    .hero-details { font-size: 12px; color: #8A9E9B; line-height: 1.5; }
+    .hero-details span.danger { color: #E57373; font-weight: 600; }
+
+    #enemyInfoBox { display: none; border-color: #E57373; background: rgba(229, 115, 115, 0.05); cursor: default;}
+    #enemyInfoBox .hero-title { color: #E57373; }
+    #enemyInfoBox .hero-role { color: #E57373; background: rgba(229, 115, 115, 0.15); }
+
+    .win-lose-box { background: rgba(108, 229, 198, 0.08); border: 1px solid rgba(108, 229, 198, 0.2); color: #6CE5C6; font-size: 11.5px; font-weight: 700; padding: 10px 14px; border-radius: 12px; display: flex; justify-content: space-between; }
+    .win-tag { color: #6CE5C6; background: rgba(108, 229, 198, 0.15); padding: 4px 8px; border-radius: 6px; }
+
+    .gemini-box-wrapper { background: #0C1012; border: 1px solid #233033; border-radius: 16px; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 10px; }
+    .gemini-input { flex: 1; background: transparent; border: none; outline: none; color: #F2FAF8; font-size: 12px; }
+    .gemini-send-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #6CE5C6; color: #071312; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+    .modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: none; justify-content: center; align-items: center; z-index: 50; border-radius: 20px; }
+    .modal-content { background: #111619; border: 1px solid #2C3E42; border-radius: 16px; padding: 16px; width: 92%; max-width: 340px; }
+    .modal-content h3 { color: #F2FAF8; font-size: 15px; margin-bottom: 12px; text-align: center; font-weight: 700; }
+
+    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 200px; overflow-y: auto; padding-right: 4px; }
+    .hero-grid::-webkit-scrollbar { width: 4px; }
+    .hero-grid::-webkit-scrollbar-thumb { background: #2C3E42; border-radius: 4px; }
+    
+    .hero-card, .lane-btn { background: #1C2729; border: 1px solid #2C3E42; border-radius: 8px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: 0.2s; color: #DCEAE7;}
+    .hero-card:hover, .lane-btn:hover { border-color: #6CE5C6; background: #132225; }
+    .hero-card img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #3C5480; object-fit: cover; }
+    .hero-card span { font-size: 10px; font-weight: 600; text-align: center; }
+    
+    .filter-bar { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; }
+    .filter-bar::-webkit-scrollbar { height: 4px; }
+    .filter-bar::-webkit-scrollbar-thumb { background: #2C3E42; border-radius: 4px; }
+    .filter-btn { background: #1C2729; border: 1px solid #2C3E42; color: #9FB3B0; padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filter-btn.active { border-color: #6CE5C6; color: #6CE5C6; background: #132225; }
+
+    .status-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    .status-table th { color: #8A9E9B; font-size: 11px; font-weight: 600; text-align: center; padding: 6px; border-bottom: 1px solid #2C3E42; }
+    .status-table td { color: #F2FAF8; font-size: 14px; font-weight: 700; text-align: center; padding: 8px; border-bottom: 1px solid #1E2A2D; }
+    .status-table td.blue { color: #57C7D4; } .status-table td.red { color: #E57373; }
+    .lord-box { background: rgba(240, 192, 90, 0.1); border: 1px solid rgba(240, 192, 90, 0.3); padding: 10px; border-radius: 8px; text-align: center; color: #f0c05a; font-size: 12px; font-weight: 700; }
+
+    .close-btn { width: 100%; background: transparent; border: 1px solid #2C3E42; color: #8A9E9B; font-size: 12px; padding: 8px; border-radius: 8px; cursor: pointer; margin-top: 12px; }
+    .close-btn:hover { background: #1C2729; color: #fff; }
+
+    .match-stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; background: #1C2729; padding: 8px; border-radius: 6px; }
+    .match-stat-box { text-align: center; flex: 1; }
+    .match-stat-label { font-size: 10px; color: #8A9E9B; text-transform: uppercase; }
+    .match-stat-value { font-size: 16px; font-weight: bold; color: #F2FAF8; }
+    .death-alert { background: rgba(229, 115, 115, 0.1); border-left: 3px solid #E57373; padding: 8px; border-radius: 4px; margin-top: 12px; font-size: 11px; color: #E57373; }
+
+    .team-btn { background: #1C2729; border: 1px solid #2C3E42; color: #DCEAE7; padding: 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; width: 100%;}
+    .team-btn:hover { border-color: #6CE5C6; background: #132225; }
+  </style>
+</head>
+<body>
+
+  <div class="overlay-window">
+    
+    <div class="modal-overlay" id="actionModal">
+      <div class="modal-content">
+        <h3>Select Team & Action</h3>
+        <button class="team-btn" onclick="startDraftPhase('Your Team', 'Pick')"><span>⚔️ Your Team Pick</span></button>
+        <button class="team-btn" onclick="startDraftPhase('Your Team', 'Ban')"><span style="color:#E57373;">🚫 Your Team Ban</span></button>
+        <button class="team-btn" onclick="startDraftPhase('Enemy Team', 'Pick')"><span style="color:#f0c05a;">🎯 Enemy Team Pick</span></button>
+        <button class="team-btn" onclick="startDraftPhase('Enemy Team', 'Ban')"><span style="color:#E57373;">⛔ Enemy Team Ban</span></button>
+        <button class="close-btn" onclick="closeModals()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="laneModal">
+      <div class="modal-content">
+        <h3 id="laneModalTitle">Choose Lane</h3>
+        <div class="hero-grid" style="grid-template-columns: 1fr 1fr;">
+          <button class="lane-btn" onclick="openHeroModal('Gold')"><span>🏹</span> Gold Lane</button>
+          <button class="lane-btn" onclick="openHeroModal('EXP')"><span>⚔️</span> EXP Lane</button>
+          <button class="lane-btn" onclick="openHeroModal('Mid')"><span>✨</span> Mid Lane</button>
+          <button class="lane-btn" onclick="openHeroModal('Jungle')"><span>🌲</span> Jungle</button>
+          <button class="lane-btn" style="grid-column: span 2;" onclick="openHeroModal('Roam')"><span>🛡️</span> Roam</button>
+        </div>
+        <button class="close-btn" onclick="closeModals()">Back</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="heroModal">
+      <div class="modal-content">
+        <h3 id="heroModalTitle">Select Hero</h3>
+        <div class="hero-grid" id="heroListGrid"></div>
+        <button class="close-btn" onclick="closeModals()">Back</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="guideModal">
+      <div class="modal-content">
+        <h3>Hero Guide</h3>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterGuide('All', this)">All</button>
+          <button class="filter-btn" onclick="filterGuide('Tank', this)">Tank</button>
+          <button class="filter-btn" onclick="filterGuide('Assassin', this)">Assassin</button>
+          <button class="filter-btn" onclick="filterGuide('Marksman', this)">Marksman</button>
+          <button class="filter-btn" onclick="filterGuide('Mage', this)">Mage</button>
+          <button class="filter-btn" onclick="filterGuide('Fighter', this)">EXP</button>
+        </div>
+        <div class="hero-grid" id="guideHeroGrid"></div>
+        <button class="close-btn" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="detailedStatusModal">
+      <div class="modal-content">
+        <h3>Live Match Status</h3>
+        <table class="status-table">
+          <tr><th>BLUE</th><th></th><th>RED</th></tr>
+          <tr><td class="blue">12</td><td style="color:#8A9E9B; font-size:10px;">KILLS</td><td class="red">8</td></tr>
+          <tr><td class="blue">32.5k</td><td style="color:#8A9E9B; font-size:10px;">GOLD</td><td class="red">29.1k</td></tr>
+          <tr><td class="blue">5</td><td style="color:#8A9E9B; font-size:10px;">TURRETS</td><td class="red">2</td></tr>
+        </table>
+        <div class="lord-box"><i class="live-dot" style="background:#f0c05a;"></i> BLUE TEAM CONTROLS LORD</div>
+        <button class="close-btn" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="matchChartModal">
+      <div class="modal-content">
+        <h3>My Match Stats</h3>
+        <div class="match-stat-row">
+          <div class="match-stat-box"><div class="match-stat-label">Kills</div><div class="match-stat-value" id="statKills">5</div></div>
+          <div class="match-stat-box"><div class="match-stat-label">Deaths</div><div class="match-stat-value" id="statDeaths">2</div></div>
+          <div class="match-stat-box"><div class="match-stat-label">Assists</div><div class="match-stat-value" id="statAssists">8</div></div>
+        </div>
+        <div class="match-stat-row">
+          <div class="match-stat-box"><div class="match-stat-label">Gold</div><div class="match-stat-value" id="statGold">8.5k</div></div>
+          <div class="match-stat-box"><div class="match-stat-label">Damage</div><div class="match-stat-value" id="statDamage">24k</div></div>
+        </div>
+        <div class="death-alert" id="deathAlertBox">
+          <strong>Danger:</strong> You were last killed by <strong>Gusion</strong>.
+        </div>
+        <button class="close-btn" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <button class="nav-btn" id="ssBtn">SS</button>
+      <button class="nav-btn" onclick="openActionModal()">PICK</button>
+      <button class="nav-btn list-btn" onclick="openGuideModal()">GUIDE</button>
+      <button class="nav-btn voice-btn" id="voiceBtn" onclick="toggleVoice()">VOICE</button>
+      <button class="nav-btn hide-accent" onclick="hideApp()">HIDE</button>
+    </div>
+
+    <div class="status-bar-container" onclick="openDetailedStatus()">
+      <div class="status-header">
+        <span><i class="live-dot"></i><span>Live: Team Blue Advantage</span></span>
+        <span>64%</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill"></div></div>
+    </div>
+
+    <div class="main-box" id="yourInfoBox" onclick="openMatchChart()">
+      <div class="hero-title">
+        <span id="mainHeroTitle">Your Hero: --</span>
+        <span class="hero-role" id="mainHeroRole">Tap for stats</span>
+      </div>
+      <div class="hero-details" id="mainHeroDetails">
+        Click on PICK to select your hero.
+      </div>
+    </div>
+
+    <div class="main-box" id="enemyInfoBox">
+      <div class="hero-title">
+        <span id="enemyHeroTitle">Enemy Hero: --</span>
+        <span class="hero-role" id="enemyHeroRole">Enemy</span>
+      </div>
+      <div class="hero-details" id="enemyHeroDetails">Enemy info will appear here.</div>
+    </div>
+
+    <div class="win-lose-box">
+      <span>MATCH PREDICTION:</span>
+      <span class="win-tag" id="winLoseText">WIN 50% / LOSE 50%</span>
+    </div>
+
+    <div class="gemini-box-wrapper">
+      <input type="text" class="gemini-input" id="geminiInput" placeholder="Ask AI..." />
+      <button class="gemini-send-btn">➤</button>
+    </div>
+
+  </div>
+
+  <script>
+    const heroDatabase = {
+      "Tigreal": { role: "Tank", img: "img/tigreal.jpg", counters: ["Diggie", "Karrie", "Valir"] },
+      "Khufra": { role: "Tank", img: "img/khufra.jpg", counters: ["Franco", "Akai", "Valir"] },
+      "Atlas": { role: "Tank", img: "img/atlas.jpg", counters: ["Diggie", "Faramis", "Grock"] },
+      "Grock": { role: "Tank", img: "img/grock.jpg", counters: ["Diggie", "Karrie", "Karina"] },
+      "Johnson": { role: "Tank", img: "img/johnson.jpg", counters: ["Diggie", "Karrie", "Esmeralda"] },
+      "Lolita": { role: "Tank", img: "img/lolita.jpg", counters: ["Diggie", "Lunox", "Karrie"] },
+      "Akai": { role: "Tank", img: "img/akai.jpg", counters: ["Diggie", "Valir", "Franco"] },
+      "Hylos": { role: "Tank", img: "img/hylos.jpg", counters: ["Karrie", "Dyrroth", "Lunox"] },
+      "Baxia": { role: "Tank", img: "img/baxia.jpg", counters: ["Karrie", "Lunox", "Valir"] },
+      "Minotaur": { role: "Tank", img: "img/minotaur.jpg", counters: ["Diggie", "Karrie", "Baxia"] },
+      "Franco": { role: "Tank", img: "img/franco.jpg", counters: ["Diggie", "Wanwan", "Lancelot"] },
+      "Belerick": { role: "Tank", img: "img/belerick.jpg", counters: ["Karrie", "Lunox", "Valir"] },
+      "Uranus": { role: "Tank", img: "img/uranus.jpg", counters: ["Baxia", "Karrie", "Esmeralda"] },
+      "Gatotkaca": { role: "Tank", img: "img/gatotkaca.jpg", counters: ["Diggie", "Karrie", "Wanwan"] },
+      "Edith": { role: "Tank", img: "img/edith.jpg", counters: ["Karrie", "Diggie", "Lunox"] },
+      
+      "Angela": { role: "Tank", img: "img/angela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+      "Estes": { role: "Tank", img: "img/estes.jpg", counters: ["Baxia", "Kaja", "Franco"] },
+      "Rafaela": { role: "Tank", img: "img/rafaela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+      "Diggie": { role: "Tank", img: "img/diggie.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+      "Chip": { role: "Tank", img: "img/chip.jpg", counters: ["Khufra", "Franco", "Kaja"] },
+
+      "Gusion": { role: "Assassin", img: "img/gusion.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
+      "Fanny": { role: "Assassin", img: "img/fanny.jpg", counters: ["Kaja", "Chou", "Khufra"] },
+      "Lancelot": { role: "Assassin", img: "img
+const heroDatabase = {
+  // ==========================================
+  // TANKS (Roam)
+  // ==========================================
+  "Tigreal": { role: "Tank", img: "img/tigreal.jpg", counters: ["Diggie", "Karrie", "Valir"] },
+  "Khufra": { role: "Tank", img: "img/khufra.jpg", counters: ["Franco", "Akai", "Valir"] },
+  "Atlas": { role: "Tank", img: "img/atlas.jpg", counters: ["Diggie", "Faramis", "Grock"] },
+  "Grock": { role: "Tank", img: "img/grock.jpg", counters: ["Diggie", "Karrie", "Karina"] },
+  "Johnson": { role: "Tank", img: "img/johnson.jpg", counters: ["Diggie", "Karrie", "Esmeralda"] },
+  "Lolita": { role: "Tank", img: "img/lolita.jpg", counters: ["Diggie", "Lunox", "Karrie"] },
+  "Akai": { role: "Tank", img: "img/akai.jpg", counters: ["Diggie", "Valir", "Franco"] },
+  "Hylos": { role: "Tank", img: "img/hylos.jpg", counters: ["Karrie", "Dyrroth", "Lunox"] },
+  "Baxia": { role: "Tank", img: "img/baxia.jpg", counters: ["Karrie", "Lunox", "Valir"] },
+  "Minotaur": { role: "Tank", img: "img/minotaur.jpg", counters: ["Diggie", "Karrie", "Baxia"] },
+  "Franco": { role: "Tank", img: "img/franco.jpg", counters: ["Diggie", "Wanwan", "Lancelot"] },
+  "Belerick": { role: "Tank", img: "img/belerick.jpg", counters: ["Karrie", "Lunox", "Valir"] },
+  "Uranus": { role: "Tank", img: "img/uranus.jpg", counters: ["Baxia", "Karrie", "Esmeralda"] },
+  "Gatotkaca": { role: "Tank", img: "img/gatotkaca.jpg", counters: ["Diggie", "Karrie", "Wanwan"] },
+  "Edith": { role: "Tank", img: "img/edith.jpg", counters: ["Karrie", "Diggie", "Lunox"] },
+  
+  // ==========================================
+  // SUPPORTS (Roam)
+  // ==========================================
+  "Angela": { role: "Tank", img: "img/angela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+  "Estes": { role: "Tank", img: "img/estes.jpg", counters: ["Baxia", "Kaja", "Franco"] },
+  "Rafaela": { role: "Tank", img: "img/rafaela.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+  "Diggie": { role: "Tank", img: "img/diggie.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+  "Chip": { role: "Tank", img: "img/chip.jpg", counters: ["Khufra", "Franco", "Kaja"] },
+  "Faramis": { role: "Tank", img: "img/faramis.jpg", counters: ["Baxia", "Kaja", "Franco"] },
+  "Floryn": { role: "Tank", img: "img/floryn.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+  "Mathilda": { role: "Tank", img: "img/mathilda.jpg", counters: ["Kaja", "Franco", "Khufra"] },
+
+  // ==========================================
+  // ASSASSINS (Jungle)
+  // ==========================================
+  "Gusion": { role: "Assassin", img: "img/gusion.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
+  "Fanny": { role: "Assassin", img: "img/fanny.jpg", counters: ["Kaja", "Chou", "Khufra"] },
+  "Lancelot": { role: "Assassin", img: "img/lancelot.jpg", counters: ["Khufra", "Ruby", "Chou"] },
+  "Hayabusa": { role: "Assassin", img: "img/hayabusa.jpg", counters: ["Kaja", "Khufra", "Nana"] },
+  "Saber": { role: "Assassin", img: "img/saber.jpg", counters: ["Akai", "Diggie", "Zilong"] },
+  "Helcurt": { role: "Assassin", img: "img/helcurt.jpg", counters: ["Nana", "Kaja", "Khufra"] },
+  "Benedetta": { role: "Assassin", img: "img/benedetta.jpg", counters: ["Khufra", "Minsitthar", "Phoveus"] },
+  "Natalia": { role: "Assassin", img: "img/natalia.jpg", counters: ["Rafaela", "Aldous", "Popol"] },
+  "Ling": { role: "Assassin", img: "img/ling.jpg", counters: ["Khufra", "Minsitthar", "Ruby"] },
+  "Joy": { role: "Assassin", img: "img/joy.jpg", counters: ["Minsitthar", "Khufra", "Phoveus"] },
+  "Aamon": { role: "Assassin", img: "img/aamon.jpg", counters: ["Eudora", "Khufra", "Nana"] },
+  "Harley": { role: "Assassin", img: "img/harley.jpg", counters: ["Lolita", "Khufra", "Nana"] },
+  "Karina": { role: "Assassin", img: "img/karina.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Selena": { role: "Assassin", img: "img/selena.jpg", counters: ["Khufra", "Minsitthar", "Lolita"] },
+  "Hanzo": { role: "Assassin", img: "img/hanzo.jpg", counters: ["Khufra", "Minsitthar", "Nana"] },
+  "Julian": { role: "Assassin", img: "img/julian.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Suyou": { role: "Assassin", img: "img/suyou.jpg", counters: ["Khufra", "Minsitthar", "Ruby"] },
+  "Nolan": { role: "Assassin", img: "img/nolan.jpg", counters: ["Minsitthar", "Khufra", "Ruby"] },
+
+  // ==========================================
+  // MARKSMEN (Gold)
+  // ==========================================
+  "Moskov": { role: "Marksman", img: "img/moskov.jpg", counters: ["Claude", "Jawhead", "Natalia"] },
+  "Claude": { role: "Marksman", img: "img/claude.jpg", counters: ["Khufra", "Minsitthar", "Popol"] },
+  "Karrie": { role: "Marksman", img: "img/karrie.jpg", counters: ["Claude", "Bruno", "Wanwan"] },
+  "Granger": { role: "Marksman", img: "img/granger.jpg", counters: ["Natalia", "Helcurt", "Claude"] },
+  "Wanwan": { role: "Marksman", img: "img/wanwan.jpg", counters: ["Khufra", "Phoveus", "Franco"] },
+  "Brody": { role: "Marksman", img: "img/brody.jpg", counters: ["Claude", "Natalia", "Helcurt"] },
+  "Beatrix": { role: "Marksman", img: "img/beatrix.jpg", counters: ["Natalia", "Helcurt", "Claude"] },
+  "Melissa": { role: "Marksman", img: "img/melissa.jpg", counters: ["Claude", "Natalia", "Franco"] },
+  "Lesley": { role: "Marksman", img: "img/lesley.jpg", counters: ["Natalia", "Helcurt", "Ling"] },
+  "Miya": { role: "Marksman", img: "img/miya.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
+  "Layla": { role: "Marksman", img: "img/layla.jpg", counters: ["Natalia", "Helcurt", "Gusion"] },
+  "Clint": { role: "Marksman", img: "img/clint.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
+  "Ixia": { role: "Marksman", img: "img/ixia.jpg", counters: ["Natalia", "Lancelot", "Ling"] },
+  "Irithel": { role: "Marksman", img: "img/irithel.jpg", counters: ["Claude", "Jawhead", "Natalia"] },
+  "Hanabi": { role: "Marksman", img: "img/hanabi.jpg", counters: ["Natalia", "Helcurt", "Lancelot"] },
+  "Bruno": { role: "Marksman", img: "img/bruno.jpg", counters: ["Claude", "Natalia", "Wanwan"] },
+
+  // ==========================================
+  // MAGES (Mid)
+  // ==========================================
+  "Vexana": { role: "Mage", img: "img/vexana.jpg", counters: ["Fanny", "Lancelot", "Natalia"] },
+  "Lunox": { role: "Mage", img: "img/lunox.jpg", counters: ["Natalia", "Kaja", "Chou"] },
+  "Pharsa": { role: "Mage", img: "img/pharsa.jpg", counters: ["Natalia", "Helcurt", "Kaja"] },
+  "Kadita": { role: "Mage", img: "img/kadita.jpg", counters: ["Kaja", "Franco", "Chou"] },
+  "Kagura": { role: "Mage", img: "img/kagura.jpg", counters: ["Natalia", "Kaja", "Lancelot"] },
+  "Cecilion": { role: "Mage", img: "img/cecilion.jpg", counters: ["Natalia", "Helcurt", "Fanny"] },
+  "Xavier": { role: "Mage", img: "img/xavier.jpg", counters: ["Fanny", "Ling", "Lancelot"] },
+  "Valentina": { role: "Mage", img: "img/valentina.jpg", counters: ["Kaja", "Franco", "Chou"] },
+  "Eudora": { role: "Mage", img: "img/eudora.jpg", counters: ["Kaja", "Chou", "Natalia"] },
+  "Nana": { role: "Mage", img: "img/nana.jpg", counters: ["Lancelot", "Fanny", "Natalia"] },
+  "Vale": { role: "Mage", img: "img/vale.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
+  "Valir": { role: "Mage", img: "img/valir.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
+  "Harith": { role: "Mage", img: "img/harith.jpg", counters: ["Khufra", "Minsitthar", "Kaja"] },
+  "Zhuxin": { role: "Mage", img: "img/zhuxin.jpg", counters: ["Lancelot", "Fanny", "Ling"] },
+  "Zetian": { role: "Mage", img: "img/zetian.jpg", counters: ["Lancelot", "Fanny", "Ling"] },
+  "Yve": { role: "Mage", img: "img/yve.jpg", counters: ["Lancelot", "Fanny", "Gusion"] },
+
+  // ==========================================
+  // FIGHTERS (EXP)
+  // ==========================================
+  "Sun": { role: "Fighter", img: "img/sun.jpg", counters: ["Thamuz", "Yu Zhong", "Argus"] },
+  "Thamuz": { role: "Fighter", img: "img/thamuz.jpg", counters: ["Dyrroth", "Baxia", "Lunox"] },
+  "Yu Zhong": { role: "Fighter", img: "img/yu_zhong.jpg", counters: ["Baxia", "Dyrroth", "Argus"] },
+  "Paquito": { role: "Fighter", img: "img/paquito.jpg", counters: ["Khufra", "Chou", "Ruby"] },
+  "Chou": { role: "Fighter", img: "img/chou.jpg", counters: ["Khufra", "Minsitthar", "Diggie"] },
+  "Dyrroth": { role: "Fighter", img: "img/dyrroth.jpg", counters: ["Thamuz", "Martis", "Jawhead"] },
+  "Guinevere": { role: "Fighter", img: "img/guinevere.jpg", counters: ["Lylia", "Diggie", "Kaja"] },
+  "Terizla": { role: "Fighter", img: "img/terizla.jpg", counters: ["Lunox", "Karrie", "Dyrroth"] },
+  "Aldous": { role: "Fighter", img: "img/aldous.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Esmeralda": { role: "Fighter", img: "img/esmeralda.jpg", counters: ["Baxia", "Karrie", "Lunox"] },
+  "Jawhead": { role: "Fighter", img: "img/jawhead.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Kaja": { role: "Fighter", img: "img/kaja.jpg", counters: ["Diggie", "Khufra", "Franco"] },
+  "Martis": { role: "Fighter", img: "img/martis.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Minsitthar": { role: "Fighter", img: "img/minsitthar.jpg", counters: ["Lunox", "Valir", "Karrie"] },
+  "Ruby": { role: "Fighter", img: "img/ruby.jpg", counters: ["Baxia", "Karrie", "Lunox"] },
+  "Silvanna": { role: "Fighter", img: "img/silvanna.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "X.Borg": { role: "Fighter", img: "img/xborg.jpg", counters: ["Karrie", "Baxia", "Lunox"] },
+  "Yin": { role: "Fighter", img: "img/yin.jpg", counters: ["Khufra", "Kaja", "Chou"] },
+  "Zilong": { role: "Fighter", img: "img/zilong.jpg", counters: ["Khufra", "Kaja", "Chou"] }
+};
