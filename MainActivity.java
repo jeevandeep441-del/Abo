@@ -2,6 +2,7 @@ package com.abo.mlbb;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +15,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
+    private static final int REQUEST_CODE_OVERLAY = 1001;
+    private static final int REQUEST_CODE_SCREEN_CAPTURE = 1002;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,7 +27,6 @@ public class MainActivity extends AppCompatActivity {
 
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        
         webView.addJavascriptInterface(new WebAppInterface(), "Android");
         webView.setWebViewClient(new WebViewClient());
         
@@ -33,27 +35,20 @@ public class MainActivity extends AppCompatActivity {
 
     public class WebAppInterface {
         
-        // App Start karne ke liye
         @JavascriptInterface
         public void startOverlay(String apiKey, String username) {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(MainActivity.this)) {
                     Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:" + getPackageName()));
-                    startActivityForResult(intent, 1001);
-                    Toast.makeText(MainActivity.this, "Please allow overlay permission.", Toast.LENGTH_LONG).show();
+                    startActivityForResult(intent, REQUEST_CODE_OVERLAY);
+                    Toast.makeText(MainActivity.this, "Allow Overlay Permission First.", Toast.LENGTH_LONG).show();
                 } else {
-                    Intent intent = new Intent(MainActivity.this, FloatingService.class);
-                    intent.putExtra("API_KEY", apiKey);
-                    intent.putExtra("USERNAME", username);
-                    startService(intent);
-                    Toast.makeText(MainActivity.this, "Assistant Started!", Toast.LENGTH_SHORT).show();
-                    finish(); 
+                    requestScreenCapture();
                 }
             });
         }
 
-        // Settings (Voice Gender & Language) save karne ke liye
         @JavascriptInterface
         public void saveSettings(String gender, String language) {
             runOnUiThread(() -> {
@@ -62,23 +57,56 @@ public class MainActivity extends AppCompatActivity {
                 editor.putString("VOICE_GENDER", gender);
                 editor.putString("VOICE_LANGUAGE", language);
                 editor.apply();
-                Toast.makeText(MainActivity.this, "Settings Saved: " + gender + ", " + language, Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Settings Saved!", Toast.LENGTH_SHORT).show();
             });
         }
 
-        // Overlay Permission maangne ke liye
         @JavascriptInterface
         public void askOverlayPermission() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(MainActivity.this)) {
                     Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:" + getPackageName()));
-                    startActivityForResult(intent, 1001);
-                    Toast.makeText(MainActivity.this, "Please allow 'Display over other apps'.", Toast.LENGTH_LONG).show();
+                    startActivityForResult(intent, REQUEST_CODE_OVERLAY);
                 } else {
-                    Toast.makeText(MainActivity.this, "Overlay Permission Already Granted!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Overlay Permission OK!", Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+    }
+
+    private void requestScreenCapture() {
+        MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        Intent intent = mpm.createScreenCaptureIntent();
+        startActivityForResult(intent, REQUEST_CODE_SCREEN_CAPTURE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        
+        if (requestCode == REQUEST_CODE_OVERLAY) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(this)) {
+                requestScreenCapture();
+            } else {
+                Toast.makeText(this, "Overlay Permission Denied.", Toast.LENGTH_SHORT).show();
+            }
+        } else if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
+            if (resultCode == RESULT_OK && data != null) {
+                Intent intent = new Intent(this, FloatingService.class);
+                intent.putExtra("RESULT_CODE", resultCode);
+                intent.putExtra("DATA", data);
+                
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(intent);
+                } else {
+                    startService(intent);
+                }
+                Toast.makeText(this, "Assistant Started!", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Screen Capture Denied.", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }
