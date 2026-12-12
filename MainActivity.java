@@ -1,6 +1,7 @@
 package com.abo.mlbb;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class WebAppInterface {
+        
+        // App Start karne ke liye
         @JavascriptInterface
         public void startOverlay(String apiKey, String username) {
             runOnUiThread(() -> {
@@ -46,6 +49,34 @@ public class MainActivity extends AppCompatActivity {
                     startService(intent);
                     Toast.makeText(MainActivity.this, "Assistant Started!", Toast.LENGTH_SHORT).show();
                     finish(); 
+                }
+            });
+        }
+
+        // Settings (Voice Gender & Language) save karne ke liye
+        @JavascriptInterface
+        public void saveSettings(String gender, String language) {
+            runOnUiThread(() -> {
+                SharedPreferences prefs = getSharedPreferences("AboSettings", MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putString("VOICE_GENDER", gender);
+                editor.putString("VOICE_LANGUAGE", language);
+                editor.apply();
+                Toast.makeText(MainActivity.this, "Settings Saved: " + gender + ", " + language, Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        // Overlay Permission maangne ke liye
+        @JavascriptInterface
+        public void askOverlayPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(MainActivity.this)) {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName()));
+                    startActivityForResult(intent, 1001);
+                    Toast.makeText(MainActivity.this, "Please allow 'Display over other apps'.", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this, "Overlay Permission Already Granted!", Toast.LENGTH_SHORT).show();
                 }
             });
         }
