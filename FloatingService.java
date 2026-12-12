@@ -217,4 +217,4 @@ public class FloatingService extends Service {
         if (mediaProjection != null) mediaProjection.stop();
         if (floatingView != null) windowManager.removeView(floatingView);
     }
-}
+            }
