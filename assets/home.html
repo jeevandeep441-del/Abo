@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abo - Home</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #030506; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 12px; }
+    .phone-screen { width: 100%; max-width: 380px; min-height: 92vh; background: linear-gradient(135deg, #070A0C 0%, #0A1214 55%, #0F2426 100%); border-radius: 28px; border: 1px solid #1C2729; padding: 22px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .app-name { color: #EAF4F2; font-size: 22px; font-weight: 700; }
+    .card { background: #12171A; border: 1px solid #1E2A2D; border-radius: 18px; padding: 16px; border-left: 4px solid #6CE5C6; margin-top: 8px; }
+    label { display: block; color: #9FB3B0; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; height: 44px; background: #0C1012; border: 1px solid #233033; border-radius: 12px; padding: 0 12px; color: #F2FAF8; font-size: 14px; margin-bottom: 14px;}
+    .start-btn { height: 52px; width: 100%; border-radius: 26px; border: none; background: linear-gradient(90deg, #6CE5C6, #57C7D4); color: #071312; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <div class="phone-screen">
+    <h1 class="app-name">Abo</h1>
+    <div class="card">
+      <label>Gemini API Key</label>
+      <input type="password" id="apiKey" placeholder="Paste API key..." />
+      <label>Game Username</label>
+      <input type="text" id="username" placeholder="Enter username..." />
+    </div>
+    <button class="start-btn" onclick="startApp()">+ Start</button>
+  </div>
+  <script>
+    function startApp() {
+      const key = document.getElementById('apiKey').value.trim();
+      const user = document.getElementById('username').value.trim();
+      if (!key || !user) { alert('Please fill both fields!'); return; }
+      if (window.Android) window.Android.startOverlay(key, user);
+    }
+  </script>
+</body>
+</html>
